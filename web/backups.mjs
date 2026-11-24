@@ -62,8 +62,11 @@ export function mountBackups({ save, isPending }) {
     )
       return;
     busy = true;
+    let restored = false;
     document.querySelector("main").inert = true;
     document.querySelector("header").inert = true;
+    const taskBar = document.querySelector(".studio-bar");
+    if (taskBar) taskBar.inert = true;
     try {
       if (!(await save()))
         throw Error("Current edits could not be saved. Operation cancelled.");
@@ -84,6 +87,7 @@ export function mountBackups({ save, isPending }) {
       if (restore) {
         $("backupActionStatus").textContent =
           "Restored. Safety backup: " + value.safety_backup;
+        restored = true;
         location.reload();
         return;
       }
@@ -91,10 +95,14 @@ export function mountBackups({ save, isPending }) {
     } catch (e) {
       $("backupActionStatus").textContent = "Operation failed: " + e.message;
     } finally {
-      busy = false;
-      document.querySelector("main").inert = false;
-      document.querySelector("header").inert = false;
-      await refresh();
+      // Successful restore keeps the old document locked until reload finishes.
+      if (!restored) {
+        busy = false;
+        document.querySelector("main").inert = false;
+        document.querySelector("header").inert = false;
+        if (taskBar) taskBar.inert = false;
+        await refresh();
+      }
     }
   }
   $("backupNow").onclick = () => run(false);

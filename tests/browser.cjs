@@ -757,7 +757,8 @@ const server = spawn("./target/debug/stitchinator", [], {
       ).json();
       await page.locator("#restorePoint").selectOption(restoreId);
       page.once("dialog", (d) => d.accept());
-      await page.locator("#restoreBackup").click();
+      await Promise.all([page.waitForEvent("load"), page.locator("#restoreBackup").click()]);
+      await page.locator("#studioEditor").waitFor({state:"attached"});
       await page.waitForFunction(
         () =>
           document.querySelector("#name").value === "My scarf (copy)" &&
@@ -942,7 +943,8 @@ const server = spawn("./target/debug/stitchinator", [], {
       await page.locator("#addPiece").click();
       await page.locator("#restorePoint").selectOption(piecesPoint);
       page.once("dialog", (d) => d.accept());
-      await page.locator("#restoreBackup").click();
+      await Promise.all([page.waitForEvent("load"), page.locator("#restoreBackup").click()]);
+      await page.locator("#studioEditor").waitFor({state:"attached"});
       await page.waitForFunction(
         () =>
           document.querySelector("#status").textContent.includes("restored") &&
@@ -1047,7 +1049,8 @@ const server = spawn("./target/debug/stitchinator", [], {
       ).json();
       await page.locator("#restorePoint").selectOption(inventoryPoint);
       page.once("dialog", (d) => d.accept());
-      await page.locator("#restoreBackup").click();
+      await Promise.all([page.waitForEvent("load"), page.locator("#restoreBackup").click()]);
+      await page.locator("#studioEditor").waitFor({state:"attached"});
       await page.waitForFunction(
         () =>
           document.querySelector("#status").textContent.includes("restored") &&
@@ -1225,7 +1228,8 @@ const server = spawn("./target/debug/stitchinator", [], {
       );
       await page.locator("#restorePoint").selectOption(reservationPoint);
       page.once("dialog", (d) => d.accept());
-      await page.locator("#restoreBackup").click();
+      await Promise.all([page.waitForEvent("load"), page.locator("#restoreBackup").click()]);
+      await page.locator("#studioEditor").waitFor({state:"attached"});
       await page.waitForFunction(() =>
         document
           .querySelector("#reservationState")
@@ -1383,7 +1387,8 @@ const server = spawn("./target/debug/stitchinator", [], {
       );
       await page.locator("#restorePoint").selectOption(usagePoint);
       page.once("dialog", (d) => d.accept());
-      await page.locator("#restoreBackup").click();
+      await Promise.all([page.waitForEvent("load"), page.locator("#restoreBackup").click()]);
+      await page.locator("#studioEditor").waitFor({state:"attached"});
       await page.waitForFunction(() =>
         document
           .querySelector("#reservationState")
@@ -1597,7 +1602,8 @@ const server = spawn("./target/debug/stitchinator", [], {
       );
       await page.locator("#restorePoint").selectOption(bandPoint);
       page.once("dialog", (d) => d.accept());
-      await page.locator("#restoreBackup").click();
+      await Promise.all([page.waitForEvent("load"), page.locator("#restoreBackup").click()]);
+      await page.locator("#studioEditor").waitFor({state:"attached"});
       await page.waitForFunction(
         () => document.querySelectorAll("#bandList > p").length === 2,
       );
@@ -1711,7 +1717,8 @@ const server = spawn("./target/debug/stitchinator", [], {
       assert.ok(await page.locator("#length").isVisible());
       await page.locator("#restorePoint").selectOption(shapePoint);
       page.once("dialog", (d) => d.accept());
-      await page.locator("#restoreBackup").click();
+      await Promise.all([page.waitForEvent("load"), page.locator("#restoreBackup").click()]);
+      await page.locator("#studioEditor").waitFor({state:"attached"});
       await page.waitForFunction(
         () => document.querySelector("#pieceShape").value === "circle",
       );
@@ -1807,7 +1814,8 @@ const server = spawn("./target/debug/stitchinator", [], {
       assert.equal(await page.locator("#roundDiagram g").count(), 6);
       await page.locator("#restorePoint").selectOption(radialPoint);
       page.once("dialog", (d) => d.accept());
-      await page.locator("#restoreBackup").click();
+      await Promise.all([page.waitForEvent("load"), page.locator("#restoreBackup").click()]);
+      await page.locator("#studioEditor").waitFor({state:"attached"});
       await page.waitForFunction(
         () => document.querySelectorAll("#roundDiagram g").length === 14,
       );

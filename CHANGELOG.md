@@ -18,6 +18,8 @@
 
 ### Fixed
 
+- Backup operations lock the persistent task bar, and successful restores keep the old document locked until the restored project has reloaded.
+
 - An older queued save no longer reports newer unsaved changes as saved.
 - Snapping drag previews no longer shift the chart's coordinate origin.
 - Mixed selectable/scanned PDF pages are retained during extraction; unknown round syntax is flagged.

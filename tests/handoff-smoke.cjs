@@ -30,7 +30,7 @@ if (!base || new URL(base).hostname !== '127.0.0.1' || !new URL(base).port || ne
     assert.equal(projects.length, 1);
     const id = projects[0].id;
     const saved = await (await fetch(base + '/api/projects/' + id)).json();
-    assert.equal(saved.pieces[0].cells[0], 'ch');
+    assert.equal(saved.pieces[0].cells[(saved.pieces[0].rows - 1) * saved.pieces[0].cols], 'ch');
     await page.reload();
     await page.locator('#task-design').waitFor();
     assert.match(await page.locator('#chart button').first().getAttribute('title'), /: Chain$/);
