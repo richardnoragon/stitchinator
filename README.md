@@ -37,6 +37,10 @@ docker compose down
 
 The named data volume persists projects. Do not remove it to update the app. The backup folder is separate from the volume; see [backup and restore instructions](docs/USER_GUIDE.md#collection-backups-and-restore). Linux backup permissions and host-timezone mounting require separate Windows/macOS verification.
 
+## Developer alpha handoff
+
+To build a self-contained Docker image ZIP from a clean committed checkout, run `python3 scripts/package_developer.py`. The generated package under ignored `dist/` contains the image, source/image manifest, checksums, Compose configuration, Linux/macOS and PowerShell launch scripts, and a developer test guide. It uses separate empty project/backup volumes and requires no source toolchain to run. See [handoff packaging](docs/DEVELOPER_HANDOFF.md).
+
 ## Native development
 
 Use the Rust toolchain recorded in [testing](docs/TESTING.md), Node.js 22+, and Python 3 for helper scripts. Offline OCR needs Poppler and Tesseract with English/German language data on PATH.

@@ -1,3 +1,6 @@
+import { mountStudio } from "/studio.mjs";
+import { mountHelp } from "/help-framework.mjs";
+import { helpContent } from "/help-content.mjs";
 import { mountAmigurumi, drawAmigurumi } from "/amigurumi.mjs";
 import { mountPictureLibrary } from "/picture-library.mjs";
 import { placedSymbol, validatePlacement, resizePlacements, snappingDefaults, automaticPlacement, gridGuides, symbolVertices, guideElements, validateGuides } from "/stitch-placement.mjs";
@@ -34,6 +37,7 @@ import { chartGaugeSummary, mountInstructions } from "/instructions.mjs";
 import { importSymbol, setupDrawing } from "/symbols.js";
 const $ = (id) => document.getElementById(id);
 
+let studio;
 let project = normalizeProject({
   schema: 1,
   fields: Object.fromEntries(fields.map((id) => [id, $(id).value])),
@@ -94,6 +98,7 @@ function save() {
   saveQueue = saveQueue
     .catch(() => false)
     .then(async () => {
+      status("Saving locally…");
       const r = await fetch("/api/projects/" + encodeURIComponent(id), {
         method: "PUT",
         headers: {
@@ -130,6 +135,7 @@ function changed(repaint = true) {
   status("Unsaved changes…");
   timer = setTimeout(save, 600);
   if (repaint) render();
+  else studio?.update();
 }
 function collect() {
   for (const id of fields)
@@ -199,6 +205,7 @@ function checkCounts() {
     : "Adjacent row stitch totals agree. This checks counts only, not stitch placement or turning chains.";
 }
 function render() {
+  studio?.update();
   const snapSettings=project.diagramSnapping??snappingDefaults;
   $("snapEnabled").checked=snapSettings.enabled;$("snapVertices").checked=snapSettings.vertices;$("snapOrientation").value=snapSettings.orientation;
   $("projectCraft").value=project.craft??"crochet";
@@ -307,10 +314,11 @@ function render() {
   }
   $("patterns").replaceChildren();
   for (const p of project.patterns.filter(p=>patternMatches(p,$("patternSearch").value,$("patternFolderFilter").value.trim()))) {
-    const b = node("button", `Repeat “${p.name}” (${p.cols} × ${p.rows})`);
+    const b = node("button", `Fill chart with “${p.name}” (${p.cols} × ${p.rows})`);
     b.className = "pattern";
     b.disabled = !!pending;
     b.onclick = () => {
+      if(hasPendingDesign({metadata:true})) { status("Resolve pending edits before filling the chart."); return; }
       record();
       for (let r = 0; r < editor().rows; r++)
         for (let c = 0; c < editor().cols; c++)
@@ -319,6 +327,7 @@ function render() {
       $("estimateResult").textContent =
         "Pattern changed. Confirm the swatch matches before recalculating.";
       changed();
+      studio?.reveal("chart");
     };
     const share=node("button","Save new copy to shared picture library");share.onclick=()=>pictureLibrary.captureLocal(p,project.stitches);
     $("patterns").append(b,share);
@@ -1036,3 +1045,34 @@ function editDiagramGuides(remove=false){
  try{validateGuides(guides);record();target[key]=guides;changed();$("guideStatus").textContent=`${guides.length} custom guides saved.`;}catch(e){$("guideStatus").textContent=e.message;}
 }
 $("addDiagramGuide").onclick=()=>editDiagramGuides();$("removeDiagramGuide").onclick=()=>editDiagramGuides(true);
+
+
+studio = mountStudio({ getProject: () => project, getPiece: () => activePiece(project), pendingItems: () => [
+  [!!pending,'cancel','Chart size'],
+  [!$('cancelDimensions').disabled,'cancelDimensions','Dimensions'],
+  [!$('cancelShape').disabled,'cancelShape','Shape'],
+  [!!bagPreview,'cancelBag','Bag template'],
+  [syncRounds.hasDraft(),'roundText','Round notes'],
+  [syncAssembly.hasDraft(),'discardAssemblyDrafts','Assembly edits'],
+  [syncBands.hasDraft(),'bandStatus','Yarn bands'],
+  [syncAmi.hasDraft(),'amiStarter','Amigurumi edits'],
+  [pictureLibrary.hasPending(),'pictureLibraryStatus','Pattern copy'],
+  [patternLibrary.hasPending(),'libraryPatternStatus','Pattern import'],
+  [inventory.hasPending(),'inventoryStatus','Yarn inventory'],
+  [syncConsumption.hasDraft(),'usageStatus','Consumption'],
+  [syncPhotos.hasPending(),'photoStatus','Photo import'],
+  [$('pieceName').value!==activePiece(project).name || Number($('pieceQuantity').value)!==activePiece(project).quantity,'savePiece','Piece details'],
+  [$('projectDescription').value!==(project.description??'') || $('projectTags').value!==(project.tags??[]).join(', ') || $('projectFolder').value!==(project.folder??''),'saveMetadata','Project details'],
+].filter(([active])=>active).map(([,target,label])=>({target,label})) });
+
+mountHelp({
+  showWelcome: false,
+  content: helpContent,
+  references: [{title:"Complete User Guide",url:"/help/user-guide"},{title:"FAQ",url:"/help/faq"},{title:"Full Release Notes",url:"/help/releases"}],
+  createExample: async () => {
+    const example = structuredClone(blankProject);
+    example.fields.name = "Learning example — single crochet sample";
+    example.description = "Optional 12 × 10 single-crochet learning chart. Not a tested finished pattern. Measure your own swatch before estimating yarn.";
+    return await library.importProject(example);
+  },
+});

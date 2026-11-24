@@ -98,11 +98,11 @@ export function mountLibrary({
     }
   }
   async function run(action, editingMetadata = false) {
-    if (busy) return;
+    if (busy) return false;
     if (isPending()) {
       $("libraryStatus").textContent =
         "Apply or cancel pending size changes first.";
-      return;
+      return false;
     }
     if (!editingMetadata) {
       const p = getProject();
@@ -114,11 +114,12 @@ export function mountLibrary({
           "Discard unsaved project-detail edits? Use Save project details to keep them.",
         )
       )
-        return;
+        return false;
     }
     busy = true;
     document.querySelector("main").inert = true;
     document.querySelector("header").inert = true;
+    if(document.querySelector(".studio-bar")) document.querySelector(".studio-bar").inert = true;
     try {
       if (!(await save()))
         throw Error(
@@ -127,12 +128,15 @@ export function mountLibrary({
       await action();
       await refresh();
       $("libraryStatus").textContent = "Project ready.";
+      return true;
     } catch (e) {
       $("libraryStatus").textContent = e.message;
+      return false;
     } finally {
       busy = false;
       document.querySelector("main").inert = false;
       document.querySelector("header").inert = false;
+      if(document.querySelector(".studio-bar")) document.querySelector(".studio-bar").inert = false;
     }
   }
   $("newProject").onclick = () =>
@@ -148,16 +152,27 @@ export function mountLibrary({
     refresh().catch((e) => {
       $("libraryStatus").textContent = e.message;
     });
-  $("saveMetadata").onclick = () =>
-    run(async () => {
-      onMetadata({
+  $("saveMetadata").onclick = async () => {
+    if (busy || isPending()) {
+      $("libraryStatus").textContent = "Resolve pending previews and piece edits before saving project details.";
+      return;
+    }
+    try {
+      const metadata = {
         description: $("projectDescription").value,
         tags: parseTags($("projectTags").value),
         folder: normalizeFolder($("projectFolder").value),
-      });
+      };
+      onMetadata(metadata);
+      // Normalize immediately, before any async save. A later response must
+      // never replace text the user has started typing in another field.
+      $("projectTags").value = metadata.tags.join(", ");
+      $("projectFolder").value = metadata.folder;
       if (!(await save())) throw Error("Project details could not be saved.");
-      sync();
-    }, true);
+      await refresh();
+      $("libraryStatus").textContent = "Project details saved.";
+    } catch (error) { $("libraryStatus").textContent = error.message; }
+  };
   function sync() {
     const p = getProject();
     $("projectDescription").value = p.description ?? "";
@@ -166,7 +181,7 @@ export function mountLibrary({
     render();
   }
   async function importProject(data) {
-    await run(async () => {
+    return run(async () => {
       await refresh();
       let id = data.id;
       const existing = entries.find((p) => p.id === id);

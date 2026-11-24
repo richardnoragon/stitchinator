@@ -4,6 +4,12 @@
 
 ### Added
 
+- Reproducible developer alpha Docker handoff ZIP with source provenance, checksums, offline launch scripts and separate empty project/backup volumes.
+
+- Task-based studio navigation, first-use starting choices, a persistent project/piece/save bar, one visible editor, a unified pattern destination, pending-edit recovery links, detail autosave, and contextual advanced controls.
+
+- Offline help ecosystem with first-use onboarding, optional separate learning project, switchable guided tasks, feature tour, contextual help, search, empty-state guidance, troubleshooting, local problem reports, and a reusable Inator assistance engine. Undefined capabilities are labeled In progress.
+
 - Public GitHub source repository, project board, current documentation, source hygiene checks and a documented CI workflow template. CI activation is deferred pending workflow authorization.
 - Expanded crochet presets, guide/vertex snapping, top/center/bottom anchors, independent rotation and tangent-relative orientation.
 - Shared picture pattern library with chart images, optional photos, editable recipes and server-enforced save-as-new naming.

@@ -3,7 +3,10 @@
   "private": true,
   "scripts": {
     "test:browser": "node tests/browser.cjs",
-    "test:logic": "node --test tests/instructions.mjs"
+    "test:help": "node tests/help-browser.cjs",
+    "test:logic": "node --test tests/instructions.mjs",
+    "test:studio": "node tests/studio-browser.cjs",
+    "test:handoff": "node tests/handoff-smoke.cjs"
   },
   "devDependencies": {
     "playwright": "1.64.1"

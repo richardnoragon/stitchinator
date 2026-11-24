@@ -80,7 +80,7 @@ export function mountPictureLibrary({getProject,getView,setProject,record,change
    const edit=el('button','View / edit a new copy');edit.onclick=()=>open(p);
    const use=el('button','Add to project patterns');use.onclick=()=>{
     if(isPending()||draft||busy){message('Resolve pending changes first.');return;}
-    try{const next=normalize(addPicturePattern(getProject(),p));if(new TextEncoder().encode(JSON.stringify(next)).length>2*1024*1024)throw Error('This copy would exceed the 2 MB project limit.');record();setProject(next);changed();message(`“${p.name}” copied into this project’s reusable patterns. Use Repeat to place it on your chart.`);}catch(e){message(e.message);}
+    try{const next=normalize(addPicturePattern(getProject(),p));if(new TextEncoder().encode(JSON.stringify(next)).length>2*1024*1024)throw Error('This copy would exceed the 2 MB project limit.');record();setProject(next);changed();message(`“${p.name}” copied into this project’s reusable patterns. Choose This project, then Fill chart to place it on your chart.`);}catch(e){message(e.message);}
    };
    card.append(edit,use);return card;
   }));

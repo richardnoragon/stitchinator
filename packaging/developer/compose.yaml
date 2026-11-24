@@ -1,0 +1,36 @@
+name: stitchinator-alpha
+services:
+  prepare-backups:
+    image: stitchinator:local
+    pull_policy: never
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ -f /backups/.stitchinator-backups ]; then
+          grep -qx 'stitchinator-backups-v1' /backups/.stitchinator-backups
+        else
+          printf 'stitchinator-backups-v1\n' > /backups/.stitchinator-backups
+        fi
+        chown 10001:10001 /backups /backups/.stitchinator-backups
+        chmod 700 /backups
+    volumes:
+      - projects:/data
+      - backups:/backups
+  stitchinator:
+    image: stitchinator:local
+    pull_policy: never
+    depends_on:
+      prepare-backups:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${STITCHINATOR_PORT:-8080}:8080"
+    environment:
+      STITCHINATOR_BACKUPS: /backups
+    volumes:
+      - projects:/data
+      - backups:/backups
+    restart: unless-stopped
+volumes:
+  projects:
+  backups:

@@ -4,6 +4,8 @@ Current behavior and limitations are separate from preserved pre-Git requirement
 
 - [Repository overview](../README.md)
 - [User guide and operations](USER_GUIDE.md)
+- [Help ecosystem and reusable framework](HELP_FRAMEWORK.md)
+- [Help decisions](HELP_DECISIONS.md)
 - [Architecture and storage](ARCHITECTURE.md)
 - [Testing and acceptance](TESTING.md)
 - [CI template and activation](CI_SETUP.md)

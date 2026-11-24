@@ -450,3 +450,52 @@ dialog::backdrop {
 .amiMultiline {white-space:pre-wrap;overflow-wrap:anywhere;}
 #amiPreviewReport:not(:empty) {padding:12px;background:#fff0c9;max-height:360px;overflow:auto;}
 #amigurumiSection fieldset {min-width:0;}
+
+/* Offline assistance: native modal help, nonmodal task guidance. */
+.help-dialog { width: min(900px, 94vw); max-height: 88vh; overflow: auto; color: inherit; background: #fffdf7; border: 2px solid #355e57; border-radius: 12px; padding: 1.25rem; }
+.help-dialog::backdrop { background: #142c2b99; }
+.help-nav { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 1px solid #9baea7; padding: .8rem 0; }
+#helpBody { line-height: 1.65; }
+#helpBody button, #helpBody a { display: inline-block; margin: .35rem; }
+#helpBody label { display: block; }
+#helpBody input, #helpBody textarea { width: 100%; box-sizing: border-box; }
+.help-runner { position: fixed; inset: auto 1rem 1rem auto; margin: 0; width: min(370px, calc(100vw - 2rem)); max-height: 45vh; overflow: auto; z-index: 30; background: #fffdf7; color: #183b35; border: 3px solid #355e57; border-radius: 12px; padding: 1rem; box-shadow: 0 8px 35px #102d2944; }
+.help-runner h2 { font-size: 1.15rem; }
+.help-highlight { outline: 4px solid #ad4c08 !important; outline-offset: 5px; }
+@media print { .help-dialog, .help-runner, #helpOpen, button[data-help] { display: none !important; } }
+.help-empty { border-left: 3px solid #355e57; padding: .5rem .8rem; margin: .6rem 0; background: #f0f5ef; }
+.help-empty[hidden] { display: none; }
+@media (max-width: 600px) { .help-runner { max-height: 34vh; } }
+
+/* Task workspaces retain the underlying editor and save safeguards. */
+[hidden], .studio-concealed { display: none !important; }
+body:has(.studio-bar) main { display: block; max-width: 1250px; }
+.studio-bar { position: sticky; top: 0; z-index: 20; padding: 12px 4%; background: #fffdf8; border-bottom: 1px solid #cbd3c9; box-shadow: 0 3px 10px #283b3710; }
+#studioContext { display: inline-block; margin-right: 18px; overflow-wrap: anywhere; }
+#studioSaved { font-size: .82rem; }
+.studio-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.studio-nav button[aria-pressed="true"] { background: #355d4d; color: white; border-color: #355d4d; }
+.studio-view > h2 { margin-bottom: 20px; }
+.studio-view > details { background: #fffdf8; border: 1px solid #dce0d7; border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+.studio-start-card { border: 1px solid #cbd3c9; background: #fffdf8; padding: 20px; border-radius: 14px; margin-bottom: 14px; }
+.studio-start-card button { font-size: 1.05rem; font-weight: 650; }
+.studio-start-card p { margin-bottom: 0; }
+.studio-pending { margin-top: 10px; padding: 10px; background: #fff0ce; border-radius: 7px; font-size: .85rem; }
+.studio-pending button { margin: 4px; }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #497fba; outline-offset: 3px; }
+@media(max-width: 650px) { .studio-bar { position: static; } .studio-nav button { flex: 1 0 auto; } #studioContext, #studioSaved { display: block; } }
+.studio-piece-picker { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; font-size: .8rem; }
+.studio-piece-picker select { max-width: 250px; padding: 5px 8px; }
+#studio-design > details { margin-top: 20px; }
+#studio-design > details section { border: 0; margin: 14px 0 0; padding: 0; }
+.studio-context-row { display: flex; align-items: center; flex-wrap: wrap; column-gap: 18px; row-gap: 8px; }
+.studio-context-row #studioContext { margin: 0; }
+.studio-context-row .studio-piece-picker { margin-left: auto; }
+.studio-view > details > section { margin: 12px 0 0; border: 0; padding: 0; }
+@media(max-width:650px) { .studio-context-row .studio-piece-picker { margin-left: 0; } }
+body:has(.studio-bar) > header { padding-top: 16px; padding-bottom: 16px; }
+.studio-stitch-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 8px 0 14px; }
+.studio-stitch-tools > label { width: 190px; margin: 0; }
+.studio-stitch-tools .palette { flex: 1; margin: 0; }
+.studio-editor-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.studio-editor-toolbar > label { flex: 1; min-width: 200px; margin: 0; }

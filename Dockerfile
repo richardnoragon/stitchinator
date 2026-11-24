@@ -3,6 +3,8 @@ WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 COPY web ./web
+COPY docs/USER_GUIDE.md docs/FAQ.md ./docs/
+COPY CHANGELOG.md ./
 RUN cargo build --release --locked
 FROM debian:bookworm-slim
 ARG VCS_REF=unknown

@@ -2,6 +2,25 @@
 
 Operational guide for the current internal prototype, including the unreleased editor, shared picture library and amigurumi additions. Read the [repository overview](../README.md) for status and the [testing guide](TESTING.md) for validation limits.
 
+## Finding your way around
+
+The **Start** screen offers Create a chart, Start from a pattern, and Import amigurumi instructions. These open a workspace for the current project; they do not create or replace data. Use **Projects → Create project** when you want a separate project. Your last task view is remembered in this browser.
+
+The persistent bar identifies the project, active piece, selected editor, and save status. Switch pieces with its Active piece selector. Choose a task:
+
+- **Design:** one editor at a time (rectangular chart, radial sample, or amigurumi rounds), instructions, and previews. Piece shape and dimensions are expandable below the rectangular chart.
+- **Patterns:** Shared library, This project, and Another project are sources in one browser. Add a shared pattern to project patterns, choose This project, then **Fill chart with …** to apply the repeat and return to Design. Edit-copy actions preserve the source.
+- **Make:** per-copy progress and the focused working view.
+- **Yarn:** measured swatches, estimates, inventory, reservations, consumption, and expandable yarn-band allocations.
+- **Assemble:** templates, copy placements, seams, and folds.
+- **Projects:** project creation/search, project details, piece management, reference photos, and named revisions.
+- **Export:** document content selections and export preview.
+- **Settings:** craft, terminology, interface size, and collection backups/restore.
+
+Ordinary chart edits autosave locally. Piece names/quantities and project description/tags/folder save when changed and you leave the field, using the same validation as their explicit save buttons. Keep those buttons for retrying validation failures. Substantial previewed changes still require Apply or Cancel. A persistent pending-edit banner links back to the relevant controls, even after changing task views. Other forms with explicit save/review controls retain those controls. Download project remains available in the header.
+
+Help opens on request. Guided tasks and contextual links reveal the appropriate task view, editor, pattern source, and expandable controls. Detailed technical explanations remain available beside the relevant controls under Details and limitations. The Start screen replaces the automatic first-use Help modal; replay the welcome and optional learning project from Help.
+
 ## Run with Docker
 
 ```sh
@@ -274,7 +293,7 @@ Open **Picture pattern library — shared across projects** in the editor. Each 
 
 **View / edit a new copy** opens an independent draft. Edit the description and recipe, paint or resize the chart, add stitch definitions from the current project, and add/remove the optional photo. Save requires a unique new name, ignoring case and surrounding whitespace. The source remains unchanged; saved entries cannot be overwritten through the API either. Cancel discards only the draft. A stale save retains the draft and offers **Reload library list, keeping draft** before retrying. Drafts are not autosaved; leaving the page warns about them.
 
-Use **Create pattern from current chart**, or **Save new copy to shared picture library** beside an existing reusable project pattern, to contribute your own samples. **Add to project patterns** copies a library entry and its stitch definitions into that project's reusable patterns without replacing the active chart. The existing Repeat button places the tile. Imported definitions, recipe and photo remain independent snapshots, portable in project JSON and named project revisions.
+Use **Create pattern from current chart**, or **Save new copy to shared picture library** beside an existing reusable project pattern, to contribute your own samples. **Add to project patterns** copies a library entry and its stitch definitions into that project's reusable patterns without replacing the active chart. The Fill chart action in Patterns → This project places the tile. Imported definitions, recipe and photo remain independent snapshots, portable in project JSON and named project revisions.
 
 The shared collection persists locally in `projects/_patterns.json` beside the project files and is excluded from the project picker. Collection backups and restore include it; a single project download contains only that project's imported pattern copies, not the entire shared library. Bundled starters remain available independently of the saved collection. Limits are 100 user-saved patterns, 16 MB for the shared collection, 1–40 rows/columns and 200 definitions per pattern, plus the existing 2 MB save/project limits. Photos accept JPEG/PNG/WebP up to 10 MB/40 megapixels, normalize to a compact JPEG up to 640 pixels, and must fit the 200 KB photo-data limit. This library currently contains rectangular crochet samples; radial charts remain in the radial editor.
 
@@ -305,3 +324,12 @@ Exports include editable amigurumi JSON bundles, written TXT instructions, direc
 Current bounds: 32 project pieces, quantities 1–99, 200 rounds and 20000 worked symbols per amigurumi part, up to 1000 produced stitches per round, four references per part, PDF references up to 1 MB, source text up to 200000 characters, and the existing 2 MB total project limit. Photos up to 10 MB/40 megapixels are compacted. The viewer limits surface vertices to 100000 and detailed loops to 30000; mesh exports allow 250000 vertices and up to 4000 detailed loops per part. Large designs can use the selected-part scope or surface detail. PDFs are capped at 50 pages. These limits never silently truncate rounds or meshes.
 
 Amigurumi yarn consumption is not yet calibrated against representative measured rounds. The editor and reservation calculations reject flat-piece area estimates for these parts instead of presenting misleading yarn quantities. Real crochet measurements and amigurumi workflow acceptance remain outstanding.
+
+
+## Help and learning
+
+Choose **Help** for onboarding, tours, guided tasks, searchable articles, troubleshooting, shortcuts, release notes, and local problem reports. The Start screen appears on first use; the welcome and guided paths can be opened or replayed from Help. Choose simple crochet chart, picture-pattern adaptation, or amigurumi; go Back or choose another path anytime. An optional example creates a separate single-crochet learning project, preserving existing work through normal save safeguards.
+
+Press **F1** for help on the focused section, or **Ctrl+Shift+P** (**Command+Shift+P** on macOS) for Search Help & Actions. Guided steps highlight real controls; follow the instructions yourself and choose Next when ready. Hidden controls explain their prerequisites. Help does not validate craft correctness or apply changes automatically. Help home can resume a stopped task. Preferences are per browser.
+
+Full references open locally; use browser Find for detailed document searches. Problem reports download locally for review and manual sharing. Undefined features are marked **In progress**. See [help framework](HELP_FRAMEWORK.md) and [recorded decisions](HELP_DECISIONS.md).

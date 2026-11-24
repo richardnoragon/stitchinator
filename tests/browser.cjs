@@ -1,3 +1,4 @@
+const { withStudioNavigation } = require('./studio-navigation.cjs');
 const { chromium, firefox } = require("playwright");
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
@@ -35,6 +36,7 @@ const server = spawn("./target/debug/stitchinator", [], {
       fs.mkdirSync(path.join(dir, "projects"));
       const browser = await engine.launch({ headless: true });
       const page = await browser.newPage();
+      withStudioNavigation(page);
       const errors = [];
       page.on("pageerror", (e) => { errors.push(e.message); console.error("Browser error:", e.message); });
 
@@ -43,6 +45,7 @@ const server = spawn("./target/debug/stitchinator", [], {
         () =>
           !document.querySelector("#status").textContent.includes("Loading"),
       );
+      if (await page.locator("#helpDialog").isVisible()) await page.getByRole("button", {name:"Skip for now", exact:true}).click();
       if(process.argv.includes('--amigurumi-only')) {
         await page.locator('#amiStarter').click();assert.match(await page.locator('#amiPreviewReport').textContent(),/7 rounds/);
         await page.locator('#amiReviewed').check();await page.locator('#amiApply').click();await page.waitForFunction(()=>!document.querySelector('#amiPartEditor').hidden);
@@ -91,7 +94,7 @@ const server = spawn("./target/debug/stitchinator", [], {
         await page.route(queuedUrl,async route=>{if(route.request().method()!=='PUT'){await route.continue();return;}queued++;if(queued===1){seenFirst();await firstGate;}else if(queued===2){seenSecond();await secondGate;}await route.continue();});
         await page.locator('#name').fill('First queued save');await page.locator('#name').dispatchEvent('change');await page.locator('#save').click();await firstSeen;
         await page.locator('#name').fill('Newest queued save');await page.locator('#name').dispatchEvent('change');await page.locator('#save').click();releaseFirst();await secondSeen;
-        assert.match(await page.locator('#status').textContent(),/Saving newer changes/);releaseSecond();
+        assert.match(await page.locator('#status').textContent(),/Saving (newer changes|locally)/);releaseSecond();
         await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Saved locally'));await page.unroute(queuedUrl);
         await page.waitForFunction(()=>document.querySelectorAll('.picturePatternCard').length===3);
         const original=await(await page.request.get(base+'/api/patterns')).json();
@@ -290,7 +293,7 @@ const server = spawn("./target/debug/stitchinator", [], {
       await page.locator("#savePattern").click();
       assert.ok(
         await page
-          .getByRole("button", { name: "Repeat “Selected motif” (2 × 2)" })
+          .getByRole("button", { name: "Fill chart with “Selected motif” (2 × 2)" })
           .count(),
       );
       await page.locator("#symbolFile").setInputFiles({

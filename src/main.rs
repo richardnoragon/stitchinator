@@ -195,6 +195,12 @@ async fn main() {
                 )
             }),
         )
+        .route("/studio.mjs", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/javascript")], include_str!("../web/studio.mjs")) }))
+        .route("/help-framework.mjs", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/javascript")], include_str!("../web/help-framework.mjs")) }))
+        .route("/help-content.mjs", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/javascript")], include_str!("../web/help-content.mjs")) }))
+        .route("/help/user-guide", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain; charset=utf-8")], include_str!("../docs/USER_GUIDE.md")) }))
+        .route("/help/faq", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain; charset=utf-8")], include_str!("../docs/FAQ.md")) }))
+        .route("/help/releases", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain; charset=utf-8")], include_str!("../CHANGELOG.md")) }))
         .route("/health", get(|| async { "ok" }))
         .route("/api/estimate", post(estimate))
         .route("/api/project", axum::routing::put(||async{(StatusCode::CONFLICT,"Storage upgraded. Download unsaved work from this tab, then refresh to use the project library.")}))
